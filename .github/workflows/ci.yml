@@ -1,0 +1,41 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ${{ matrix.so }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        so: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: "testes"
+        run: dotnet test testes/LebreECaes.Testes/LebreECaes.Testes.csproj -c Release --nologo -v q
+
+      - name: "a posicao inicial e quem ganha"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- inicio
+
+      - name: "a lebre solta em cada casa"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- solta
+
+      - name: "o limite de lances na vertical"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- empate
+
+      - name: "quantas posicoes e quem ganha cada uma"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- posicoes
+
+      - name: "a analise retrograda contra o minimax"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- juiz
